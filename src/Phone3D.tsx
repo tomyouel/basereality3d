@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ThreeElements } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -9,6 +9,8 @@ import phoneMaskUrl from './assets/phonemask.svg'
 export function Phone3D(props: ThreeElements['group']) {
   const { scene } = useGLTF(PhoneModelUrl)
 
+  const [videoLoaded, setVideoLoaded] = useState<boolean>(false)
+
   const video = useMemo(() => {
     const el = document.createElement('video')
     el.src = showreelUrl
@@ -18,6 +20,10 @@ export function Phone3D(props: ThreeElements['group']) {
     el.playsInline = true
     el.autoplay = true
     el.preload = 'auto'
+    el.addEventListener('loadedmetadata', () => {
+      console.log('video loaded')
+      setVideoLoaded(true)
+    })
     return el
   }, [])
 
@@ -74,9 +80,7 @@ export function Phone3D(props: ThreeElements['group']) {
     root.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return
       child.material = new THREE.MeshStandardMaterial({
-        color: '#ffffff',
-        roughness: 0.8,
-        metalness: 0.2
+        color: '#0C16D8'
       })
     })
     root.position.set(-0.125, 0.032, 0.36);
@@ -125,7 +129,7 @@ export function Phone3D(props: ThreeElements['group']) {
   }, [video, videoTexture, alphaTexture])
 
   return (
-    <group {...props} rotation={[Math.PI / 2, 0, 0]}>
+    <group {...props} visible={videoLoaded}>
       <primitive object={cloned} />
       <mesh position={[0, 0.1, 0]} rotation={overlay.rotation} scale={[1, 1.005, 1]}>
         <planeGeometry args={[overlay.width, overlay.height]} />

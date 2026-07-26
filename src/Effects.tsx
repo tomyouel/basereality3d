@@ -317,7 +317,7 @@ export function GrainEffect() {
     const renderPass = new RenderPass(scene, camera)
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(size.width, size.height),
-      0.08,
+      0.2,
       1.0,
       0.8,
     )
