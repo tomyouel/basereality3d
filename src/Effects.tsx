@@ -254,7 +254,6 @@ export function GrainEffect() {
   const { gl, camera, scene, size } = useThree()
   const composerRef = useRef<EffectComposer>(null)
   const passRef = useRef<ShaderPass>(null)
-  const bloomRef = useRef<UnrealBloomPass>(null)
 
   const grainShader = useMemo(
     () => ({
@@ -315,20 +314,12 @@ export function GrainEffect() {
 
     const composer = new EffectComposer(gl)
     const renderPass = new RenderPass(scene, camera)
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(size.width, size.height),
-      0.2,
-      1.0,
-      0.8,
-    )
     const grainPass = new ShaderPass(grainShader)
 
     composer.addPass(renderPass)
-    composer.addPass(bloomPass)
     composer.addPass(grainPass)
 
     composerRef.current = composer
-    bloomRef.current = bloomPass
     passRef.current = grainPass
 
     return () => {
@@ -340,7 +331,6 @@ export function GrainEffect() {
 
   useEffect(() => {
     composerRef.current?.setSize(size.width, size.height)
-    bloomRef.current?.setSize(size.width, size.height)
     const resolution = passRef.current?.uniforms.resolution
     if (resolution) {
       resolution.value.set(size.width, size.height)
