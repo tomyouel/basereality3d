@@ -1,15 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 const PATH_LENGTH = 100
-const PROGRESS_EASE = 4
+const PROGRESS_CATCH_UP_PER_SEC = 1.35
 const COMPLETE_HOLD_MS = 0
-const FADE_OUT_MS = 100
+const FADE_OUT_MS = 200
 const COMPLETE_EPS = 0.99
 
-const STROKE_PAD = 0.99
+const STROKE_PAD = 0.9
 
 const FRAME = {
-  width: 120,
+  width: 130,
   height: 225,
   rx: 16,
   ry: 16,
@@ -67,10 +67,10 @@ export function LoadingOutline({
 
       const target = targetRef.current
       const prev = visualRef.current
+      const delta = target - prev
+      const step = PROGRESS_CATCH_UP_PER_SEC * dt
       const next =
-        Math.abs(target - prev) < 0.0005
-          ? target
-          : prev + (target - prev) * (1 - Math.exp(-PROGRESS_EASE * dt))
+        Math.abs(delta) <= step ? target : prev + Math.sign(delta) * step
 
       visualRef.current = next
       setVisualProgress(next)
@@ -139,7 +139,6 @@ export function LoadingOutline({
               width={FRAME.width}
               height={FRAME.height}
             >
-              {/* Solid stroke grows along the path — reveals the dotted outline */}
               <rect
                 {...OUTLINE}
                 fill="none"
@@ -151,21 +150,10 @@ export function LoadingOutline({
             </mask>
           </defs>
 
-          {/* Faint full dotted blueprint */}
           <rect
             {...OUTLINE}
             fill="none"
-            stroke="rgba(255, 255, 255, 0.18)"
-            strokeWidth="1.25"
-            strokeDasharray="0.25 1"
-            pathLength={PATH_LENGTH}
-          />
-
-          {/* Bright dotted outline, revealed by mask */}
-          <rect
-            {...OUTLINE}
-            fill="none"
-            stroke="rgba(255, 255, 255, 0.92)"
+            stroke="#0C16D8"
             strokeWidth="1.25"
             strokeDasharray="0.25 1"
             pathLength={PATH_LENGTH}

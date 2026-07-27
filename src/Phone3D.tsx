@@ -7,7 +7,8 @@ import phoneMaskUrl from './assets/phonemask.svg'
 
 const INTRO_DURATION = 2.5
 const INTRO_SPIN_Z = Math.PI / 1
-const INTRO_Z_OFFSET = 0.5
+const INTRO_Z_OFFSET_DESKTOP = 1.2
+const INTRO_Z_OFFSET_MOBILE = 0.45
 const VIDEO_PLAY_AT = INTRO_DURATION * 0.5
 
 function easeOutSine(t: number) {
@@ -19,6 +20,7 @@ type Phone3DProps = Omit<ThreeElements['group'], 'rotation' | 'position'> & {
   rotation: [number, number, number]
   position?: [number, number, number]
   reveal?: boolean
+  isMobile?: boolean
 }
 
 export function Phone3D({
@@ -26,6 +28,7 @@ export function Phone3D({
   rotation,
   position = [0, 0, 0],
   reveal = false,
+  isMobile = false,
   ...props
 }: Phone3DProps) {
   const { scene } = useGLTF(PhoneModelUrl)
@@ -33,6 +36,7 @@ export function Phone3D({
   const introElapsed = useRef(0)
   const introStarted = useRef(false)
   const videoPlayTriggered = useRef(false)
+  const introZOffset = isMobile ? INTRO_Z_OFFSET_MOBILE : INTRO_Z_OFFSET_DESKTOP
 
   const endRotation = useMemo(
     () => new THREE.Euler(rotation[0], rotation[1], rotation[2]),
@@ -50,8 +54,8 @@ export function Phone3D({
   )
 
   const startPosition = useMemo(
-    () => new THREE.Vector3(endPosition.x, endPosition.y, endPosition.z - INTRO_Z_OFFSET),
-    [endPosition],
+    () => new THREE.Vector3(endPosition.x, endPosition.y, endPosition.z - introZOffset),
+    [endPosition, introZOffset],
   )
 
   const tryPlay = () => {

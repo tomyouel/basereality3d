@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { GrainEffect } from './Effects'
 import { LoadingOutline } from './LoadingOutline'
@@ -8,7 +8,26 @@ import { useShowreelVideo } from './useShowreelVideo'
 import BaseRealityLogo from './assets/br-logo.svg'
 import './index.css'
 
+const MOBILE_QUERY = '(max-width: 1024px) and (orientation: portrait)'
+
+function useIsMobile(): boolean {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(MOBILE_QUERY).matches : false,
+  )
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_QUERY)
+    const onChange = () => setIsMobile(media.matches)
+    onChange()
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  return isMobile
+}
+
 function App() {
+  const isMobile = useIsMobile()
   const { video, progress: videoProgress } = useShowreelVideo()
   const [modelProgress, setModelProgress] = useState(0)
   const [canvasVisible, setCanvasVisible] = useState(false)
@@ -73,6 +92,7 @@ function App() {
                   <Phone3D
                     video={video}
                     reveal={canvasVisible}
+                    isMobile={isMobile}
                     scale={0.275}
                     rotation={[Math.PI / 2, 0, Math.PI * 2.05]}
                   />
