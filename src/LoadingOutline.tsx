@@ -1,15 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 const PATH_LENGTH = 100
-const PROGRESS_EASE = 2
-const COMPLETE_HOLD_MS = 100
-const FADE_OUT_MS = 50
+const PROGRESS_EASE = 4
+const COMPLETE_HOLD_MS = 0
+const FADE_OUT_MS = 100
 const COMPLETE_EPS = 0.99
 
-const STROKE_PAD = 0.9
+const STROKE_PAD = 0.99
 
 const FRAME = {
-  width: 140,
+  width: 120,
   height: 225,
   rx: 16,
   ry: 16,
@@ -28,13 +28,9 @@ const VIEWBOX = `0 0 ${FRAME.width} ${FRAME.height}`
 const FRAME_ASPECT = `${FRAME.width} / ${FRAME.height}`
 
 type LoadingOutlineProps = {
-  /** Aggregate asset progress 0–1 (may jump). */
   progress: number
-  /** True when video + model are both ready. */
   assetsReady: boolean
-  /** Fired after the complete outline has held for COMPLETE_HOLD_MS. */
   onReveal: () => void
-  /** Fired when the outline fade-out finishes. */
   onFinished: () => void
 }
 

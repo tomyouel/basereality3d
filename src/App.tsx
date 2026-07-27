@@ -64,7 +64,7 @@ function App() {
                   scene.background = null
                   gl.setClearColor(0x000000, 0)
                 }}
-                camera={{ position: [0, 0, 1.9], fov: 60, near: 0.1, far: 100 }}
+                camera={{ position: [0, 0, 2], fov: 60, near: 0.1, far: 100 }}
               >
                 <ModelLoadReporter onProgress={onModelProgress} />
                 <pointLight intensity={2.5} color={'#ffffff'} position={[0, 0.75, 1]} />

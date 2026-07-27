@@ -208,8 +208,16 @@ body {
 
 @media (max-width: 1024px) {
 
+  .dot-line {
+    --gap-size: 0.5px;
+    height: var(--gap-size);
+    background-image: radial-gradient(circle, #ffffff var(--gap-size), transparent var(--gap-size));
+    background-size: 6px var(--gap-size);
+    background-repeat: repeat-x;
+  }
+
   .header-basereality {
-    font-size: 16px;
+    font-size: 19px;
   }
 
   .header-dynamic {
@@ -217,10 +225,10 @@ body {
   }
 
   .header-logo {
-    --size: 27px;
+    --size: 20px;
     width: var(--size);
     height: var(--size);
-    padding: 0px;
+    padding: 2px;
   }
 
   .header-flexbox {
@@ -249,5 +257,17 @@ body {
 
   .hero-subtitle {
     font-size: 19px;
+  }
+}
+
+@media (max-width: 1024px) and (orientation: landscape) {
+
+  .header-dynamic {
+    display: flex;
+    font-size: 20px;
+  }
+
+  .hero-flexbox {
+    flex-direction: row;
   }
 }

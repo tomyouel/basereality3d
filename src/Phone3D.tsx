@@ -5,21 +5,29 @@ import * as THREE from 'three'
 import PhoneModelUrl from './assets/phone.glb'
 import phoneMaskUrl from './assets/phonemask.svg'
 
-const INTRO_DURATION = 1
-const INTRO_SPIN_Z = Math.PI
+const INTRO_DURATION = 2.5
+const INTRO_SPIN_Z = Math.PI / 1
+const INTRO_Z_OFFSET = 0.5
 const VIDEO_PLAY_AT = INTRO_DURATION * 0.5
 
 function easeOutSine(t: number) {
   return Math.sin((t * Math.PI) / 2)
 }
 
-type Phone3DProps = Omit<ThreeElements['group'], 'rotation'> & {
+type Phone3DProps = Omit<ThreeElements['group'], 'rotation' | 'position'> & {
   video: HTMLVideoElement
   rotation: [number, number, number]
+  position?: [number, number, number]
   reveal?: boolean
 }
 
-export function Phone3D({ video, rotation, reveal = false, ...props }: Phone3DProps) {
+export function Phone3D({
+  video,
+  rotation,
+  position = [0, 0, 0],
+  reveal = false,
+  ...props
+}: Phone3DProps) {
   const { scene } = useGLTF(PhoneModelUrl)
   const groupRef = useRef<THREE.Group>(null)
   const introElapsed = useRef(0)
@@ -34,6 +42,16 @@ export function Phone3D({ video, rotation, reveal = false, ...props }: Phone3DPr
   const startRotation = useMemo(
     () => new THREE.Euler(endRotation.x, endRotation.y, endRotation.z + INTRO_SPIN_Z),
     [endRotation],
+  )
+
+  const endPosition = useMemo(
+    () => new THREE.Vector3(position[0], position[1], position[2]),
+    [position[0], position[1], position[2]],
+  )
+
+  const startPosition = useMemo(
+    () => new THREE.Vector3(endPosition.x, endPosition.y, endPosition.z - INTRO_Z_OFFSET),
+    [endPosition],
   )
 
   const tryPlay = () => {
@@ -59,6 +77,7 @@ export function Phone3D({ video, rotation, reveal = false, ...props }: Phone3DPr
       video.pause()
       if (groupRef.current) {
         groupRef.current.rotation.copy(startRotation)
+        groupRef.current.position.copy(startPosition)
       }
       return
     }
@@ -68,8 +87,11 @@ export function Phone3D({ video, rotation, reveal = false, ...props }: Phone3DPr
       videoPlayTriggered.current = false
       video.pause()
       video.currentTime = 0
+      if (groupRef.current) {
+        groupRef.current.position.copy(startPosition)
+      }
     }
-  }, [reveal, startRotation, video])
+  }, [reveal, startRotation, startPosition, video])
 
   useFrame((_, delta) => {
     const group = groupRef.current
@@ -77,6 +99,7 @@ export function Phone3D({ video, rotation, reveal = false, ...props }: Phone3DPr
 
     if (introElapsed.current >= INTRO_DURATION) {
       group.rotation.copy(endRotation)
+      group.position.copy(endPosition)
       return
     }
 
@@ -92,6 +115,11 @@ export function Phone3D({ video, rotation, reveal = false, ...props }: Phone3DPr
       THREE.MathUtils.lerp(startRotation.x, endRotation.x, t),
       THREE.MathUtils.lerp(startRotation.y, endRotation.y, t),
       THREE.MathUtils.lerp(startRotation.z, endRotation.z, t),
+    )
+    group.position.set(
+      THREE.MathUtils.lerp(startPosition.x, endPosition.x, t),
+      THREE.MathUtils.lerp(startPosition.y, endPosition.y, t),
+      THREE.MathUtils.lerp(startPosition.z, endPosition.z, t),
     )
   })
 
@@ -181,7 +209,7 @@ export function Phone3D({ video, rotation, reveal = false, ...props }: Phone3DPr
   }, [video, videoTexture, alphaTexture])
 
   return (
-    <group ref={groupRef} rotation={startRotation} {...props}>
+    <group ref={groupRef} rotation={startRotation} position={startPosition} {...props}>
       <primitive object={cloned} />
       <mesh position={[0, 0.1, 0]} rotation={overlay.rotation} scale={[1, 1.005, 1]}>
         <planeGeometry args={[overlay.width, overlay.height]} />
