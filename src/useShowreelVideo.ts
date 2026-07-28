@@ -33,14 +33,12 @@ export function useShowreelVideo() {
     video.addEventListener('progress', update)
     video.addEventListener('loadeddata', update)
     video.addEventListener('canplaythrough', complete)
-    video.addEventListener('error', complete)
     update()
 
     return () => {
       video.removeEventListener('progress', update)
       video.removeEventListener('loadeddata', update)
       video.removeEventListener('canplaythrough', complete)
-      video.removeEventListener('error', complete)
     }
   }, [video])
 

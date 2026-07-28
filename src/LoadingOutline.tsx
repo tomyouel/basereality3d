@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 const PATH_LENGTH = 100
 const PROGRESS_CATCH_UP_PER_SEC = 1.35
 const COMPLETE_HOLD_MS = 0
-const FADE_OUT_MS = 200
+const FADE_OUT_MS = 400
 const COMPLETE_EPS = 0.99
 
 const STROKE_PAD = 0.9

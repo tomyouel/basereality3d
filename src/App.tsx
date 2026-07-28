@@ -65,7 +65,10 @@ function App() {
           <div className="hero-flexbox">
             <div className="hero-details">
               <span className="hero-title">Design Engineering</span>
-              <span className="hero-subtitle">Building end-to-end: UX → Frontend</span>
+              <div className="hero-subtitles">
+                <span className="hero-subtitle">Building end-to-end:</span>
+                <span className="hero-subtitle">UX → Frontend</span>
+              </div>
             </div>
             <div className="hero-stage">
               {!outlineDone && (
