@@ -1,25 +1,131 @@
-import { useEffect, useMemo } from 'react'
-import type { ThreeElements } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, type ThreeElements } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import PhoneModelUrl from './assets/phone.glb'
-import showreelUrl from './assets/showreel.mp4'
 import phoneMaskUrl from './assets/phonemask.svg'
 
-export function Phone3D(props: ThreeElements['group']) {
-  const { scene } = useGLTF(PhoneModelUrl)
+const INTRO_DURATION = 2.5
+const INTRO_SPIN_Z = Math.PI / 1
+const INTRO_Z_OFFSET_DESKTOP = 1.2
+const INTRO_Z_OFFSET_MOBILE = 0.45
+const VIDEO_PLAY_AT = INTRO_DURATION * 0.4
 
-  const video = useMemo(() => {
-    const el = document.createElement('video')
-    el.src = showreelUrl
-    el.crossOrigin = 'anonymous'
-    el.loop = true
-    el.muted = true
-    el.playsInline = true
-    el.autoplay = true
-    el.preload = 'auto'
-    return el
-  }, [])
+function easeOutSine(t: number) {
+  return Math.sin((t * Math.PI) / 2)
+}
+
+type Phone3DProps = Omit<ThreeElements['group'], 'rotation' | 'position'> & {
+  video: HTMLVideoElement
+  rotation: [number, number, number]
+  position?: [number, number, number]
+  reveal?: boolean
+  isMobile?: boolean
+}
+
+export function Phone3D({
+  video,
+  rotation,
+  position = [0, 0, 0],
+  reveal = false,
+  isMobile = false,
+  ...props
+}: Phone3DProps) {
+  const { scene } = useGLTF(PhoneModelUrl)
+  const groupRef = useRef<THREE.Group>(null)
+  const introElapsed = useRef(0)
+  const introStarted = useRef(false)
+  const videoPlayTriggered = useRef(false)
+  const introZOffset = isMobile ? INTRO_Z_OFFSET_MOBILE : INTRO_Z_OFFSET_DESKTOP
+
+  const endRotation = useMemo(
+    () => new THREE.Euler(rotation[0], rotation[1], rotation[2]),
+    [rotation],
+  )
+
+  const startRotation = useMemo(
+    () => new THREE.Euler(endRotation.x, endRotation.y, endRotation.z + INTRO_SPIN_Z),
+    [endRotation],
+  )
+
+  const endPosition = useMemo(
+    () => new THREE.Vector3(position[0], position[1], position[2]),
+    [position[0], position[1], position[2]],
+  )
+
+  const startPosition = useMemo(
+    () => new THREE.Vector3(endPosition.x, endPosition.y, endPosition.z - introZOffset),
+    [endPosition, introZOffset],
+  )
+
+  const tryPlay = () => {
+    const promise = video.play()
+    if (promise && typeof promise.catch === 'function') {
+      promise.catch(() => {
+        const resume = () => {
+          video.play().catch(() => {})
+          window.removeEventListener('pointerdown', resume)
+          window.removeEventListener('keydown', resume)
+        }
+        window.addEventListener('pointerdown', resume, { once: true })
+        window.addEventListener('keydown', resume, { once: true })
+      })
+    }
+  }
+
+  useEffect(() => {
+    if (!reveal) {
+      introElapsed.current = 0
+      introStarted.current = false
+      videoPlayTriggered.current = false
+      video.pause()
+      if (groupRef.current) {
+        groupRef.current.rotation.copy(startRotation)
+        groupRef.current.position.copy(startPosition)
+      }
+      return
+    }
+    if (!introStarted.current) {
+      introStarted.current = true
+      introElapsed.current = 0
+      videoPlayTriggered.current = false
+      video.pause()
+      video.currentTime = 0
+      if (groupRef.current) {
+        groupRef.current.position.copy(startPosition)
+      }
+    }
+  }, [reveal, startRotation, startPosition, video])
+
+  useFrame((_, delta) => {
+    const group = groupRef.current
+    if (!group || !introStarted.current) return
+
+    if (introElapsed.current >= INTRO_DURATION) {
+      group.rotation.copy(endRotation)
+      group.position.copy(endPosition)
+      return
+    }
+
+    introElapsed.current = Math.min(INTRO_DURATION, introElapsed.current + delta)
+
+    if (!videoPlayTriggered.current && introElapsed.current >= VIDEO_PLAY_AT) {
+      videoPlayTriggered.current = true
+      tryPlay()
+    }
+
+    const t = easeOutSine(introElapsed.current / INTRO_DURATION)
+    group.rotation.set(
+      THREE.MathUtils.lerp(startRotation.x, endRotation.x, t),
+      THREE.MathUtils.lerp(startRotation.y, endRotation.y, t),
+      THREE.MathUtils.lerp(startRotation.z, endRotation.z, t),
+    )
+    group.position.set(
+      THREE.MathUtils.lerp(startPosition.x, endPosition.x, t),
+      THREE.MathUtils.lerp(startPosition.y, endPosition.y, t),
+      THREE.MathUtils.lerp(startPosition.z, endPosition.z, t),
+    )
+  })
 
   const videoTexture = useMemo(() => {
     const tex = new THREE.VideoTexture(video)
@@ -74,12 +180,10 @@ export function Phone3D(props: ThreeElements['group']) {
     root.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return
       child.material = new THREE.MeshStandardMaterial({
-        color: '#ffffff',
-        roughness: 0.8,
-        metalness: 0.2
+        color: '#0C16D8',
       })
     })
-    root.position.set(-0.125, 0.032, 0.36);
+    root.position.set(-0.125, 0.032, 0.36)
     return root
   }, [scene])
 
@@ -90,42 +194,26 @@ export function Phone3D(props: ThreeElements['group']) {
     const eps = Math.max(size.x, size.y, size.z) * 0.005
     const inset = 0.96
 
-      return {
-        width: size.x * inset,
-        height: size.z * inset,
-        position: [center.x, box.max.y + eps, center.z] as [number, number, number],
-        rotation: [-Math.PI / 2, 0, 0] as [number, number, number],
-      }
+    return {
+      width: size.x * inset,
+      height: size.z * inset,
+      position: [center.x, box.max.y + eps, center.z] as [number, number, number],
+      rotation: [-Math.PI / 2, 0, 0] as [number, number, number],
+    }
   }, [cloned])
 
   useEffect(() => {
-    const tryPlay = () => {
-      const promise = video.play()
-      if (promise && typeof promise.catch === 'function') {
-        promise.catch(() => {
-          const resume = () => {
-            video.play().catch(() => {})
-            window.removeEventListener('pointerdown', resume)
-            window.removeEventListener('keydown', resume)
-          }
-          window.addEventListener('pointerdown', resume, { once: true })
-          window.addEventListener('keydown', resume, { once: true })
-        })
-      }
-    }
-    tryPlay()
+    video.pause()
 
     return () => {
       video.pause()
-      video.removeAttribute('src')
-      video.load()
       videoTexture.dispose()
       alphaTexture.dispose()
     }
   }, [video, videoTexture, alphaTexture])
 
   return (
-    <group {...props} rotation={[Math.PI / 2, 0, 0]}>
+    <group ref={groupRef} rotation={startRotation} position={startPosition} {...props}>
       <primitive object={cloned} />
       <mesh position={[0, 0.1, 0]} rotation={overlay.rotation} scale={[1, 1.005, 1]}>
         <planeGeometry args={[overlay.width, overlay.height]} />
