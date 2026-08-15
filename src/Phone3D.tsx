@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeElements } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import PhoneModelUrl from './assets/phone.glb'
-import phoneMaskUrl from './assets/phonemask.svg'
 
 const INTRO_DURATION = 2.5
 const INTRO_SPIN_Z = Math.PI / 1
@@ -17,10 +15,14 @@ function easeOutSine(t: number) {
 
 type Phone3DProps = Omit<ThreeElements['group'], 'rotation' | 'position'> & {
   video: HTMLVideoElement
+  modelUrl: string
+  maskUrl: string
   rotation: [number, number, number]
   position?: [number, number, number]
   reveal?: boolean
   isMobile?: boolean
+  meshPosition: [number, number, number]
+  meshScale: [number, number, number]
 }
 
 export function Phone3D({
@@ -29,9 +31,13 @@ export function Phone3D({
   position = [0, 0, 0],
   reveal = false,
   isMobile = false,
+  modelUrl,
+  maskUrl,
+  meshPosition,
+  meshScale,
   ...props
 }: Phone3DProps) {
-  const { scene } = useGLTF(PhoneModelUrl)
+  const { scene } = useGLTF(modelUrl)
   const groupRef = useRef<THREE.Group>(null)
   const introElapsed = useRef(0)
   const introStarted = useRef(false)
@@ -158,11 +164,11 @@ export function Phone3D({
         ctx.fillRect(0, 0, canvas.width, canvas.height)
         texture.needsUpdate = true
       }
-      img.src = phoneMaskUrl
+      img.src = maskUrl
     }
 
     return texture
-  }, [])
+  }, [maskUrl])
 
   const videoScreenUniforms = useMemo(
     () => ({
@@ -215,7 +221,7 @@ export function Phone3D({
   return (
     <group ref={groupRef} rotation={startRotation} position={startPosition} {...props}>
       <primitive object={cloned} />
-      <mesh position={[0, 0.1, 0]} rotation={overlay.rotation} scale={[1, 1.005, 1]}>
+      <mesh position={meshPosition} rotation={overlay.rotation} scale={meshScale}>
         <planeGeometry args={[overlay.width, overlay.height]} />
         <shaderMaterial
           uniforms={videoScreenUniforms}
@@ -255,5 +261,3 @@ export function Phone3D({
     </group>
   )
 }
-
-useGLTF.preload(PhoneModelUrl)

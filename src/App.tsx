@@ -1,12 +1,15 @@
-import { Suspense, useCallback, useEffect, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { GrainEffect } from './Effects'
-import { LoadingOutline } from './LoadingOutline'
-import { ModelLoadReporter, ModelReadySignal } from './ModelLoadReporter'
-import { Phone3D } from './Phone3D'
-import { useShowreelVideo } from './useShowreelVideo'
+import { useEffect, useState } from 'react'
+import { Media3D } from './Media3D'
 import BaseRealityLogo from './assets/br-logo.svg'
-import './index.css'
+import DesktopModelUrl from './assets/geicops.glb'
+import GeicoPSUrl from './assets/geicopixelstream.mp4'
+import desktopMaskUrl from './assets/desktopmask.svg'
+
+import PhoneModelUrl from './assets/phone.glb'
+import showreelUrl from './assets/creativehighlights.mp4'
+import phoneMaskUrl from './assets/phonemask.svg'
+
+import './App.css'
 
 const MOBILE_QUERY = '(max-width: 1024px) and (orientation: portrait)'
 
@@ -26,31 +29,35 @@ function useIsMobile(): boolean {
   return isMobile
 }
 
+export function useWindowSize() {
+  const [size, setSize] = useState({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  })
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSize({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      })
+      console.log(window.innerWidth, window.innerHeight)
+    }
+
+    window.addEventListener("resize", handleResize)
+
+    return () => {
+      window.removeEventListener("resize", handleResize)
+    }
+  }, [])
+
+  return size
+}
+
 function App() {
   const isMobile = useIsMobile()
-  const { video, progress: videoProgress } = useShowreelVideo()
-  const [modelProgress, setModelProgress] = useState(0)
-  const [canvasVisible, setCanvasVisible] = useState(false)
-  const [outlineDone, setOutlineDone] = useState(false)
 
-  const onModelProgress = useCallback((value: number) => {
-    setModelProgress((prev) => Math.max(prev, value))
-  }, [])
-
-  const onModelReady = useCallback(() => {
-    setModelProgress(1)
-  }, [])
-
-  const onReveal = useCallback(() => {
-    setCanvasVisible(true)
-  }, [])
-
-  const onOutlineFinished = useCallback(() => {
-    setOutlineDone(true)
-  }, [])
-
-  const progress = (videoProgress + modelProgress) / 2
-  const assetsReady = videoProgress >= 1 && modelProgress >= 1
+  const { width } = useWindowSize()
 
   return (
     <>
@@ -62,47 +69,49 @@ function App() {
             <span className="header-dynamic">Realtime 3D Web Frontend</span>
           </div>
           <div className="dot-line" />
+          
           <div className="hero-flexbox">
             <div className="hero-details">
-              <span className="hero-title">Design Engineering</span>
+              <span className="hero-title">Design<br/>Engineering</span>
               <div className="hero-subtitles">
                 <span className="hero-subtitle">Building end-to-end:</span>
                 <span className="hero-subtitle">UX → Frontend</span>
               </div>
             </div>
-            <div className="hero-stage">
-              {!outlineDone && (
-                <LoadingOutline
-                  progress={progress}
-                  assetsReady={assetsReady}
-                  onReveal={onReveal}
-                  onFinished={onOutlineFinished}
-                />
-              )}
-              <Canvas
-                className={`app-canvas${canvasVisible ? ' app-canvas--ready' : ' app-canvas--loading'}`}
-                gl={{ alpha: true, premultipliedAlpha: false }}
-                onCreated={({ gl, scene }) => {
-                  scene.background = null
-                  gl.setClearColor(0x000000, 0)
-                }}
-                camera={{ position: [0, 0, 2], fov: 60, near: 0.1, far: 100 }}
-              >
-                <ModelLoadReporter onProgress={onModelProgress} />
-                <pointLight intensity={2.5} color={'#ffffff'} position={[0, 0.75, 1]} />
-                <ambientLight intensity={1} color={'#ffffff'} />
-                <Suspense fallback={null}>
-                  <Phone3D
-                    video={video}
-                    reveal={canvasVisible}
-                    isMobile={isMobile}
-                    scale={0.275}
-                    rotation={[Math.PI / 2, 0, Math.PI * 2.05]}
-                  />
-                  <ModelReadySignal onReady={onModelReady} />
-                </Suspense>
-                <GrainEffect />
-              </Canvas>
+            <Media3D
+              videoUrl={GeicoPSUrl}
+              modelUrl={DesktopModelUrl}
+              maskUrl={desktopMaskUrl}
+              isMobile={isMobile}
+              scale={0.275}
+              rotation={[Math.PI / 2, 0, Math.PI * 2.03]}
+              canvasRescale={1.1 + (width / 1024)}
+              meshPosition={[-0.1, 0.095, 0.35]}
+              meshScale={[1, 0.975, 1]}
+              position={[0, 0.1, 0]}
+              frame={{ width: 410, height: 230, rx: 12, ry: 12 }}
+            />
+          </div>
+
+          <div className="content-flexbox">
+          <Media3D
+              videoUrl={showreelUrl}
+              modelUrl={PhoneModelUrl}
+              maskUrl={phoneMaskUrl}
+              isMobile={isMobile}
+              scale={0.275}
+              rotation={[Math.PI / 2, 0, Math.PI * 1.95]}
+              canvasRescale={0.6 + (width / 1024)}
+              meshPosition={[0, 0.1, 0]}
+              meshScale={[1, 1.005, 1]}
+              frame={{ width: 200, height: 360, rx: 12, ry: 12 }}
+            />
+            <div className="hero-details">
+              <span className="creative-title">Creative<br/>Web Frontend</span>
+              <div className="hero-subtitles">
+                <span className="hero-subtitle">2D & 3D Rendered:</span>
+                <span className="hero-subtitle">Responsive Design</span>
+              </div>
             </div>
           </div>
         </div>

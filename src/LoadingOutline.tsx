@@ -5,31 +5,40 @@ const PROGRESS_CATCH_UP_PER_SEC = 1.35
 const COMPLETE_HOLD_MS = 0
 const FADE_OUT_MS = 400
 const COMPLETE_EPS = 0.99
-
 const STROKE_PAD = 0.9
 
-const FRAME = {
-  width: 130,
-  height: 225,
-  rx: 16,
-  ry: 16,
-} as const
+export type OutlineFrame = {
+  width: number
+  height: number
+  rx: number
+  ry: number
+}
 
-const OUTLINE = {
-  x: STROKE_PAD,
-  y: STROKE_PAD,
-  width: FRAME.width - STROKE_PAD * 2,
-  height: FRAME.height - STROKE_PAD * 2,
-  rx: FRAME.rx,
-  ry: FRAME.ry,
-} as const
+export type OutlineRect = {
+  x: number
+  y: number
+  width: number
+  height: number
+  rx: number
+  ry: number
+}
 
-const VIEWBOX = `0 0 ${FRAME.width} ${FRAME.height}`
-const FRAME_ASPECT = `${FRAME.width} / ${FRAME.height}`
+export function outlineFromFrame(frame: OutlineFrame, pad = STROKE_PAD): OutlineRect {
+  return {
+    x: pad,
+    y: pad,
+    width: frame.width - pad * 2,
+    height: frame.height - pad * 2,
+    rx: frame.rx,
+    ry: frame.ry,
+  }
+}
 
 type LoadingOutlineProps = {
   progress: number
   assetsReady: boolean
+  frame: OutlineFrame
+  outline: OutlineRect
   onReveal: () => void
   onFinished: () => void
 }
@@ -37,6 +46,8 @@ type LoadingOutlineProps = {
 export function LoadingOutline({
   progress,
   assetsReady,
+  frame,
+  outline,
   onReveal,
   onFinished,
 }: LoadingOutlineProps) {
@@ -113,6 +124,9 @@ export function LoadingOutline({
   }, [assetsReady])
 
   const drawn = Math.min(PATH_LENGTH, Math.max(0, visualProgress * PATH_LENGTH))
+  const viewBox = `0 0 ${frame.width} ${frame.height}`
+  const frameAspect = `${frame.width} / ${frame.height}`
+  const drawId = `loading-draw-${maskId}`
 
   return (
     <div
@@ -123,24 +137,30 @@ export function LoadingOutline({
       aria-valuemax={100}
       aria-valuenow={Math.round(visualProgress * 100)}
     >
-      <div className="loading-blueprint" style={{ aspectRatio: FRAME_ASPECT }}>
+      <div
+        className="loading-blueprint"
+        style={{
+          aspectRatio: frameAspect,
+          width: `min(${frame.width}px, 42vw)`,
+        }}
+      >
         <svg
           className="loading-blueprint__outline"
-          viewBox={VIEWBOX}
-          preserveAspectRatio="none"
+          viewBox={viewBox}
+          preserveAspectRatio="xMidYMid meet"
           aria-hidden
         >
           <defs>
             <mask
-              id={`loading-draw-${maskId}`}
+              id={drawId}
               maskUnits="userSpaceOnUse"
               x={0}
               y={0}
-              width={FRAME.width}
-              height={FRAME.height}
+              width={frame.width}
+              height={frame.height}
             >
               <rect
-                {...OUTLINE}
+                {...outline}
                 fill="none"
                 stroke="white"
                 strokeWidth="4"
@@ -151,13 +171,13 @@ export function LoadingOutline({
           </defs>
 
           <rect
-            {...OUTLINE}
+            {...outline}
             fill="none"
             stroke="#0C16D8"
             strokeWidth="1.25"
             strokeDasharray="0.25 1"
             pathLength={PATH_LENGTH}
-            mask={`url(#loading-draw-${maskId})`}
+            mask={`url(#${drawId})`}
           />
         </svg>
       </div>
