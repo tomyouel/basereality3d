@@ -76,6 +76,7 @@ export function Media3D({
       <Canvas
         className={`app-canvas${canvasVisible ? ' app-canvas--ready' : ' app-canvas--loading'}`}
         gl={{ alpha: true, premultipliedAlpha: false }}
+        resize={{ scroll: false }}
         onCreated={({ gl, scene }) => {
           scene.background = null
           gl.setClearColor(0x000000, 0)

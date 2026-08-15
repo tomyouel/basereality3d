@@ -12,6 +12,44 @@ import phoneMaskUrl from './assets/phonemask.svg'
 import './App.css'
 
 const MOBILE_QUERY = '(max-width: 1024px) and (orientation: portrait)'
+const WIDTH_RESIZE_PX = 32
+
+function applyAppHeight(height: number) {
+  document.documentElement.style.setProperty('--app-height', `${height}px`)
+}
+
+/** Ignore iOS in-app chrome show/hide (height-only resizes). Update on width or orientation. */
+function useStableAppHeight() {
+  useEffect(() => {
+    let lastWidth = window.innerWidth
+    applyAppHeight(window.innerHeight)
+
+    const onResize = () => {
+      const width = window.innerWidth
+      const widthChanged = Math.abs(width - lastWidth) >= WIDTH_RESIZE_PX
+      if (widthChanged) lastWidth = width
+
+      const isCompact = window.matchMedia('(max-width: 1024px)').matches
+      if (isCompact && !widthChanged) return
+
+      applyAppHeight(window.innerHeight)
+    }
+
+    const onOrientation = () => {
+      window.setTimeout(() => {
+        lastWidth = window.innerWidth
+        applyAppHeight(window.innerHeight)
+      }, 400)
+    }
+
+    window.addEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onOrientation)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onOrientation)
+    }
+  }, [])
+}
 
 function useIsMobile(): boolean {
   const [isMobile, setIsMobile] = useState(() =>
@@ -29,35 +67,9 @@ function useIsMobile(): boolean {
   return isMobile
 }
 
-export function useWindowSize() {
-  const [size, setSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  })
-
-  useEffect(() => {
-    const handleResize = () => {
-      setSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      })
-      console.log(window.innerWidth, window.innerHeight)
-    }
-
-    window.addEventListener("resize", handleResize)
-
-    return () => {
-      window.removeEventListener("resize", handleResize)
-    }
-  }, [])
-
-  return size
-}
-
 function App() {
+  useStableAppHeight()
   const isMobile = useIsMobile()
-
-  const { width } = useWindowSize()
 
   return (
     <>
@@ -85,7 +97,7 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 2.03]}
-              canvasRescale={isMobile ? 3 : 1.1 + (width / 1024)}
+              canvasRescale={isMobile ? 3.5 : 2.5}
               meshPosition={[-0.1, 0.095, 0.35]}
               meshScale={[1, 0.975, 1]}
               position={isMobile ? [0, 0.5, 0] : [0, 0.1, 0]}
@@ -101,7 +113,7 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 1.95]}
-              canvasRescale={isMobile ? 2 : 0.6 + (width / 1024)}
+              canvasRescale={isMobile ? 2.1 : 1.7}
               meshPosition={[0, 0.1, 0]}
               meshScale={[1, 1.005, 1]}
               frame={{ width: 200, height: 360, rx: 12, ry: 12 }}
