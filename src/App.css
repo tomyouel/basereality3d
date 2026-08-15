@@ -7,7 +7,7 @@
   letter-spacing: 0.18px;
   color-scheme: light dark;
   color: var(--text);
-  background: var(--deep-blue);
+  background: black;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,6 +22,7 @@
   flex-direction: column;
   box-sizing: border-box;
   min-height: 100vh;
+  background-color: var(--deep-blue);
 }
 
 body {
@@ -62,7 +63,8 @@ body {
   flex: 1;
   min-height: 0;
   width: 100%;
-  background: #000000;
+  background: #08092A;
+  background: linear-gradient(180deg,rgba(8, 9, 42, 1) 0%, rgba(0, 0, 0, 1) 25%);
 }
 
 .creative-title {
@@ -105,6 +107,12 @@ body {
 
 .hero-subtitle {
   font-size: 36px;
+  font-weight: 500;
+  color: var(--highlight-blue);
+}
+
+.creative-subtitle {
+  font-size: 29px;
   font-weight: 500;
   color: var(--highlight-blue);
 }
@@ -276,31 +284,54 @@ body {
   }
 
   .hero-flexbox {
+    flex: none;
     flex-direction: column;
+    justify-content: flex-start;
+    height: calc(100vh - 1px);
   }
 
   .content-flexbox {
+    flex: none;
     flex-direction: column;
+    justify-content: flex-start;
+    height: 100vh;
+    padding-bottom: 50px;
+    flex-direction: column-reverse;
+  }
+
+  .hero-details {
+    flex: none;
+    gap: 8px;
   }
 
   .hero-stage {
     flex: 1;
-    min-height: 50%;
+    min-height: 0;
     width: 100%;
   }
 
   .hero-title {
-    margin-top: 20px;
-    font-size: 45px;
+    margin-top: 8px;
+    padding: 40px 0 20px 0;
+    font-size: 50px;
   }
 
   .creative-title {
-    margin-top: 20px;
-    font-size: 45px;
+    margin-top: 8px;
+    padding: 40px 0 20px 0;
+    font-size: 36px;
+  }
+
+  .creative-subtitle {
+    font-size: 19px;
   }
 
   .hero-subtitle {
     font-size: 25px;
+  }
+
+  .creative-subtitle {
+    font-size: 19px;
   }
 }
 

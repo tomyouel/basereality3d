@@ -7,7 +7,7 @@ const INTRO_DURATION = 2.5
 const INTRO_SPIN_Z = Math.PI / 1
 const INTRO_Z_OFFSET_DESKTOP = 1.2
 const INTRO_Z_OFFSET_MOBILE = 0.45
-const VIDEO_PLAY_AT = INTRO_DURATION * 0.4
+const VIDEO_PLAY_AT = INTRO_DURATION * 0.2
 
 function easeOutSine(t: number) {
   return Math.sin((t * Math.PI) / 2)

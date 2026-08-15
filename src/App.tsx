@@ -85,11 +85,11 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 2.03]}
-              canvasRescale={1.1 + (width / 1024)}
+              canvasRescale={isMobile ? 3 : 1.1 + (width / 1024)}
               meshPosition={[-0.1, 0.095, 0.35]}
               meshScale={[1, 0.975, 1]}
-              position={[0, 0.1, 0]}
-              frame={{ width: 410, height: 230, rx: 12, ry: 12 }}
+              position={isMobile ? [0, 0.5, 0] : [0, 0.1, 0]}
+              frame={isMobile ? { width: 800, height: 400, rx: 12, ry: 12 } : { width: 410, height: 230, rx: 12, ry: 12 }}
             />
           </div>
 
@@ -101,7 +101,7 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 1.95]}
-              canvasRescale={0.6 + (width / 1024)}
+              canvasRescale={isMobile ? 2 : 0.6 + (width / 1024)}
               meshPosition={[0, 0.1, 0]}
               meshScale={[1, 1.005, 1]}
               frame={{ width: 200, height: 360, rx: 12, ry: 12 }}
@@ -109,8 +109,8 @@ function App() {
             <div className="hero-details">
               <span className="creative-title">Creative<br/>Web Frontend</span>
               <div className="hero-subtitles">
-                <span className="hero-subtitle">2D & 3D Rendered:</span>
-                <span className="hero-subtitle">Responsive Design</span>
+                <span className="creative-subtitle">2D & 3D Rendered:</span>
+                <span className="creative-subtitle">Responsive Design</span>
               </div>
             </div>
           </div>
