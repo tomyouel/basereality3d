@@ -12,7 +12,7 @@ import phoneMaskUrl from './assets/phonemask.svg'
 import './App.css'
 
 const MOBILE_QUERY = '(max-width: 1024px) and (orientation: portrait)'
-const LANDSCAPE_QUERY = '(max-width: 1024px) and (orientation: landscape)'
+//const LANDSCAPE_QUERY = '(max-width: 1024px) and (orientation: landscape)'
 const WIDTH_RESIZE_PX = 32
 
 function applyAppHeight(height: number) {
@@ -68,27 +68,10 @@ function useIsMobile(): boolean {
   return isMobile
 }
 
-function useIsLandscape(): boolean {
-
-  const [isLandscape, setIsLandscape] = useState(() => 
-    typeof window !== 'undefined' ? window.matchMedia(LANDSCAPE_QUERY).matches : false
-  )
-
-  useEffect(() => {
-    const media = window.matchMedia(LANDSCAPE_QUERY)
-    const onChange = () => setIsLandscape(media.matches)
-    onChange()
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [])
-
-  return isLandscape
-}
-
 function App() {
   useStableAppHeight()
   const isMobile = useIsMobile()
-  const isLandscape = useIsLandscape()
+  //const isLandscape = useIsLandscape()
 
   return (
     <>

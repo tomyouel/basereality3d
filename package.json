@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "deploy": "bash scripts/deploy.sh",
+    "deploy:only": "bash scripts/deploy.sh --skip-build",
     "lint": "eslint .",
     "preview": "vite preview"
   },

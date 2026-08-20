@@ -304,6 +304,7 @@ body {
   }
   .hero-details:last-child {
     padding-right: 40px;
+    flex: 1;
   }
 
   .hero-flexbox {
