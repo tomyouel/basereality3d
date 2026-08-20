@@ -113,7 +113,7 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 1.95]}
-              canvasRescale={isMobile ? 1.7 : 2}
+              canvasRescale={window.innerWidth < 572 ? 1.5 : 2.4}
               meshPosition={[0, 0.1, 0]}
               meshScale={[1, 1.005, 1]}
               frame={{ width: 200, height: 360, rx: 12, ry: 12 }}
