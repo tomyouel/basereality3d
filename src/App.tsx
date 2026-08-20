@@ -12,7 +12,6 @@ import phoneMaskUrl from './assets/phonemask.svg'
 import './App.css'
 
 const MOBILE_QUERY = '(max-width: 1024px) and (orientation: portrait)'
-//const LANDSCAPE_QUERY = '(max-width: 1024px) and (orientation: landscape)'
 const WIDTH_RESIZE_PX = 32
 
 function applyAppHeight(height: number) {
@@ -71,7 +70,6 @@ function useIsMobile(): boolean {
 function App() {
   useStableAppHeight()
   const isMobile = useIsMobile()
-  //const isLandscape = useIsLandscape()
 
   return (
     <>
@@ -99,7 +97,7 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 2.03]}
-              canvasRescale={3}
+              canvasRescale={2.6}
               meshPosition={[-0.1, 0.095, 0.35]}
               meshScale={[1, 0.975, 1]}
               position={[0, 0.15, 0]}
@@ -115,7 +113,7 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 1.95]}
-              canvasRescale={2.5}
+              canvasRescale={isMobile ? 1.7 : 2}
               meshPosition={[0, 0.1, 0]}
               meshScale={[1, 1.005, 1]}
               frame={{ width: 200, height: 360, rx: 12, ry: 12 }}

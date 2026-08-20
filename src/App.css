@@ -259,6 +259,7 @@ body {
   .hero-details {
     flex: none;
     gap: 8px;
+    padding-bottom: 20px;
   }
 
   .hero-stage {
