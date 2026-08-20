@@ -7,7 +7,6 @@
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
-  color: var(--text);
   background: black;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -69,7 +68,7 @@ body {
 }
 
 .creative-title {
-  background: linear-gradient(0deg, #c54747, #441bbe);
+  background: linear-gradient(0deg, #c54747 0%, #441bbe 99%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -300,9 +299,17 @@ body {
     font-size: 20px;
   }
 
+  .hero-details:first-child {
+    padding-left: 40px;
+  }
+  .hero-details:last-child {
+    padding-right: 40px;
+  }
+
   .hero-flexbox {
     flex-direction: row;
   }
+
   .content-flexbox {
     flex-direction: row;
   }

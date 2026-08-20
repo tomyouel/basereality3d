@@ -1,11 +1,30 @@
-import { Suspense, useCallback, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useCallback, useLayoutEffect, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { PerspectiveCamera } from 'three'
 import { GrainEffect } from './Effects'
 import { LoadingOutline, outlineFromFrame, type OutlineFrame } from './LoadingOutline'
 import { ModelLoadReporter, ModelReadySignal } from './ModelLoadReporter'
 import { Phone3D } from './Phone3D'
 import { useBufferedVideo } from './useBufferedVideo'
 import { useGLTF } from '@react-three/drei'
+
+const HORIZONTAL_FOV_DEG = 55
+
+function FitCamera({ z }: { z: number }) {
+  const camera = useThree((state) => state.camera)
+  const size = useThree((state) => state.size)
+
+  useLayoutEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return
+    const aspect = size.width / Math.max(size.height, 1)
+    const hFov = (HORIZONTAL_FOV_DEG * Math.PI) / 180
+    camera.fov = (2 * Math.atan(Math.tan(hFov / 2) / aspect) * 180) / Math.PI
+    camera.position.z = z
+    camera.updateProjectionMatrix()
+  }, [camera, size.width, size.height, z])
+
+  return null
+}
 
 type Media3DProps = {
   videoUrl: string
@@ -83,6 +102,7 @@ export function Media3D({
         }}
         camera={{ position: [0, 0, canvasRescale], fov: 60, near: 0.1, far: 100 }}
       >
+        <FitCamera z={canvasRescale} />
         <ModelLoadReporter onProgress={onModelProgress} />
         <pointLight intensity={2.5} color={'#ffffff'} position={[0, 0.75, 1]} />
         <ambientLight intensity={1} color={'#ffffff'} />

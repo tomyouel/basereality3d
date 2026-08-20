@@ -12,6 +12,7 @@ import phoneMaskUrl from './assets/phonemask.svg'
 import './App.css'
 
 const MOBILE_QUERY = '(max-width: 1024px) and (orientation: portrait)'
+const LANDSCAPE_QUERY = '(max-width: 1024px) and (orientation: landscape)'
 const WIDTH_RESIZE_PX = 32
 
 function applyAppHeight(height: number) {
@@ -67,9 +68,27 @@ function useIsMobile(): boolean {
   return isMobile
 }
 
+function useIsLandscape(): boolean {
+
+  const [isLandscape, setIsLandscape] = useState(() => 
+    typeof window !== 'undefined' ? window.matchMedia(LANDSCAPE_QUERY).matches : false
+  )
+
+  useEffect(() => {
+    const media = window.matchMedia(LANDSCAPE_QUERY)
+    const onChange = () => setIsLandscape(media.matches)
+    onChange()
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  return isLandscape
+}
+
 function App() {
   useStableAppHeight()
   const isMobile = useIsMobile()
+  const isLandscape = useIsLandscape()
 
   return (
     <>
@@ -97,10 +116,10 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 2.03]}
-              canvasRescale={isMobile ? 3.5 : 2.5}
+              canvasRescale={3}
               meshPosition={[-0.1, 0.095, 0.35]}
               meshScale={[1, 0.975, 1]}
-              position={isMobile ? [0, 0.5, 0] : [0, 0.1, 0]}
+              position={[0, 0.15, 0]}
               frame={isMobile ? { width: 800, height: 400, rx: 12, ry: 12 } : { width: 410, height: 230, rx: 12, ry: 12 }}
             />
           </div>
@@ -113,7 +132,7 @@ function App() {
               isMobile={isMobile}
               scale={0.275}
               rotation={[Math.PI / 2, 0, Math.PI * 1.95]}
-              canvasRescale={isMobile ? 2.1 : 1.7}
+              canvasRescale={2.5}
               meshPosition={[0, 0.1, 0]}
               meshScale={[1, 1.005, 1]}
               frame={{ width: 200, height: 360, rx: 12, ry: 12 }}
